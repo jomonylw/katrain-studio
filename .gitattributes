@@ -1,0 +1,52 @@
+# Normalize line endings for sources (project targets Windows/macOS/Linux)
+* text=auto eol=lf
+
+*.py    text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.json  text eol=lf
+*.mjs   text eol=lf
+*.md    text eol=lf
+*.toml  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.sh    text eol=lf
+*.rs    text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.cfg   text eol=lf
+*.spec  text eol=lf
+*.po    text eol=lf
+*.kv    text eol=lf
+
+# Windows-only scripts keep CRLF
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+
+# Binary assets (never diff / merge as text)
+*.bin.gz  binary
+*.wav     binary
+*.ogg     binary
+*.mp3     binary
+*.png     binary
+*.jpg     binary
+*.ico     binary
+*.icns    binary
+*.ttf     binary
+*.otf     binary
+*.dylib   binary
+*.dll     binary
+*.exe     binary
+*.mo      binary
+*.zip     binary
+*.pdf     binary
+katrain/KataGo/katago       binary
+katrain/KataGo/katago-osx   binary
+katrain/models/*.bin.gz     binary
+
+# Keep generated bundles out of diffs even if force-added
+frontend/dist/** linguist-generated=true
+src-tauri/binaries/** linguist-generated=true
+dist/** linguist-generated=true

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "total": 1218,
+  "packs": [
+    {
+      "id": "basics",
+      "title": "启蒙基本功",
+      "subtitle": "救棋 · 吃子 · 连接 · 分断（9路）",
+      "level": "零基础 → 18级",
+      "intents": [
+        "save_or_capture",
+        "connect_or_cut"
+      ],
+      "count": 8,
+      "units": 1,
+      "file": "basics.json"
+    },
+    {
+      "id": "beginner_graded",
+      "title": "入门分级题集 · Vol.1",
+      "subtitle": "经典入门分级（吃子 · 救棋 · 连接 · 基础死活）",
+      "level": "25级 → 16级",
+      "intents": [
+        "save_or_capture",
+        "connect_or_cut",
+        "life_and_weak_groups"
+      ],
+      "count": 170,
+      "units": 9,
+      "file": "beginner_graded.json"
+    },
+    {
+      "id": "capture_seq",
+      "title": "连续吃子专项",
+      "subtitle": "双打吃 · 倒扑 · 接不归 · 征吃（9路多步）",
+      "level": "18级 → 12级",
+      "intents": [
+        "save_or_capture"
+      ],
+      "count": 120,
+      "units": 6,
+      "file": "capture_seq.json"
+    },
+    {
+      "id": "tsumego_easy",
+      "title": "死活与手筋 · 入门",
+      "subtitle": "Go Game Guru 精选基础局部题",
+      "level": "15级 → 10级",
+      "intents": [
+        "life_and_weak_groups",
+        "save_or_capture"
+      ],
+      "count": 139,
+      "units": 7,
+      "file": "tsumego_easy.json"
+    },
+    {
+      "id": "tesuji_501",
+      "title": "经典手筋 501 题",
+      "subtitle": "多步局部手筋 · 联络 · 分断 · 弃子",
+      "level": "15级 → 5级",
+      "intents": [
+        "connect_or_cut",
+        "save_or_capture",
+        "life_and_weak_groups"
+      ],
+      "count": 503,
+      "units": 26,
+      "file": "tesuji_501.json"
+    },
+    {
+      "id": "tsumego_medium",
+      "title": "死活与手筋 · 进阶",
+      "subtitle": "Go Game Guru 精选中级实战计算",
+      "level": "10级 → 5级",
+      "intents": [
+        "life_and_weak_groups",
+        "connect_or_cut"
+      ],
+      "count": 139,
+      "units": 7,
+      "file": "tsumego_medium.json"
+    },
+    {
+      "id": "tsumego_hard",
+      "title": "死活与手筋 · 挑战",
+      "subtitle": "Go Game Guru 精选高级死活手筋",
+      "level": "5级 → 段位",
+      "intents": [
+        "life_and_weak_groups",
+        "territory"
+      ],
+      "count": 139,
+      "units": 7,
+      "file": "tsumego_hard.json"
+    }
+  ]
+}

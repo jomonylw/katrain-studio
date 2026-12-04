@@ -1,0 +1,9 @@
+# Copy this file to `llm.config` (git-ignored) and fill in your own values.
+# A bare line starting with http(s):// is read as the base URL.
+# See docs/AI_COACH_USAGE.md for the full lookup order.
+http://127.0.0.1:8080/v1
+key:sk-replace-with-your-own-key
+model:auto/deepseek-v4.1-flash
+# 0 means "use the model's own output ceiling".
+max_tokens: 32000
+max_tokens_deep: 64000

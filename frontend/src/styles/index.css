@@ -1,0 +1,219 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: var(--bg-app);
+  --color-foreground: var(--fg-primary);
+  --color-card: var(--bg-card);
+  --color-card-foreground: var(--fg-primary);
+  --color-popover: var(--bg-elevated);
+  --color-popover-foreground: var(--fg-primary);
+  --color-primary: var(--accent-primary);
+  --color-primary-foreground: var(--accent-primary-fg);
+  --color-secondary: var(--bg-subtle);
+  --color-secondary-foreground: var(--fg-primary);
+  --color-muted: var(--bg-subtle);
+  --color-muted-foreground: var(--fg-muted);
+  --color-accent: var(--bg-hover);
+  --color-accent-foreground: var(--fg-primary);
+  --color-destructive: var(--color-danger);
+  --color-border: var(--border-subtle);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent-primary);
+}
+
+:root,
+.theme-obsidian {
+  --bg-app: #0b0f14;
+  --bg-card: #121821;
+  --bg-elevated: #171f2b;
+  --bg-subtle: #1b2432;
+  --bg-hover: #222e40;
+  --fg-primary: #f1f5f9;
+  --fg-muted: #94a3b8;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent-primary: #eab308;
+  --accent-primary-fg: #0b0f14;
+  --color-winrate: #22c55e;
+  --color-score: #38bdf8;
+  --color-danger: #ef4444;
+  color-scheme: dark;
+}
+
+.theme-hinoki {
+  --bg-app: #f5f2eb;
+  --bg-card: #ffffff;
+  --bg-elevated: #fcfbf8;
+  --bg-subtle: #ebe6dc;
+  --bg-hover: #e2dcd0;
+  --fg-primary: #1c1917;
+  --fg-muted: #6b6359;
+  --border-subtle: rgba(28, 25, 23, 0.1);
+  --border-strong: rgba(28, 25, 23, 0.2);
+  --accent-primary: #ca8a04;
+  --accent-primary-fg: #ffffff;
+  --color-winrate: #16a34a;
+  --color-score: #0284c7;
+  --color-danger: #dc2626;
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: "Inter", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Coach "thinking" micro-animation: small, low-amplitude, and motion-safe. */
+@keyframes coach-thinking-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes coach-thinking-breathe {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.04);
+  }
+}
+
+.coach-thinking-dot {
+  animation: coach-thinking-dot 1.2s infinite ease-in-out;
+}
+
+.coach-thinking-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.coach-thinking-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.coach-thinking-glow {
+  animation: coach-thinking-breathe 2.4s infinite ease-in-out;
+}
+
+/* AI thinking player card / zen pill: clockwise traveling border beam + soft breathing halo */
+@property --ai-trace-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ai-trace-spin {
+  from {
+    --ai-trace-angle: 0deg;
+  }
+  to {
+    --ai-trace-angle: 360deg;
+  }
+}
+
+@keyframes ai-thinking-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(217, 119, 6, 0.22),
+      0 0 10px 0 rgba(245, 158, 11, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(245, 158, 11, 0.42),
+      0 0 18px 2px rgba(245, 158, 11, 0.30);
+  }
+}
+
+.ai-thinking-card {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent !important;
+  animation: ai-thinking-breathe 2.8s ease-in-out infinite;
+}
+
+.ai-thinking-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 2;
+  background: conic-gradient(
+    from var(--ai-trace-angle),
+    rgba(217, 119, 6, 0.16) 0deg,
+    rgba(217, 119, 6, 0.16) 248deg,
+    rgba(245, 158, 11, 0.45) 295deg,
+    rgba(245, 158, 11, 0.96) 342deg,
+    rgba(254, 243, 199, 0.98) 356deg,
+    rgba(217, 119, 6, 0.16) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: ai-trace-spin 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach-thinking-dot,
+  .coach-thinking-glow,
+  .ai-thinking-card,
+  .ai-thinking-card::before {
+    animation: none !important;
+  }
+  .coach-thinking-dot,
+  .coach-thinking-glow {
+    opacity: 0.7;
+    transform: none;
+  }
+  .ai-thinking-card {
+    border-color: rgba(245, 158, 11, 0.7) !important;
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3);
+  }
+  .ai-thinking-card::before {
+    display: none;
+  }
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-muted);
+}
