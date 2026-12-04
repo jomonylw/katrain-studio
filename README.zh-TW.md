@@ -75,7 +75,7 @@ KaTrain Studio 把經典 KaTrain 的棋盤、分析與 SGF 能力，重做成一
 
 - 四套棋盤主題（新榧、暖胡桃、軟竹、午夜石板）與色盲友善的評估配色。
 - 命令面板（`Ctrl/Cmd + K`）、禪模式（`F12` 或 `` ` ``），以及 `F2`–`F10` 的戰報、重新分析、設定、死活題快捷鍵。
-- 11 種介面語言：English、简体中文、繁體中文、日本語、한국어、Deutsch、Español、Français、Русский、Türkçe、Українська。
+- 5 種介面語言：English、简体中文、繁體中文、日本語、한국어，與本 README 提供的語言一致。
 - Tauri 2 原生視窗、檔案對話框與離線資源，不需要瀏覽器分頁。
 
 ## 技術堆疊
@@ -134,7 +134,7 @@ katrain/              Python 核心與無頭服務
 frontend/             React 19 介面
   src/components/     棋盤、教練、側欄、彈窗、版面
   src/stores/         棋局狀態、設定、教練工作階段
-  src/locales/        11 種介面翻譯
+  src/locales/        5 種介面翻譯
 src-tauri/            Tauri 2 宿主與 Rust 指令（語音、對話框）
 spec/                 PyInstaller 建置定義
 scripts/              打包入口（build_package.sh）

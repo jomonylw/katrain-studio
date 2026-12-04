@@ -75,7 +75,7 @@ KaTrain Studio rebuilds the classic KaTrain experience as a **Tauri 2 desktop ap
 
 - Four hand-tuned board themes (Shin-Kaya, Warm Walnut, Soft Bamboo, Midnight Slate) plus a colour-blind-friendly evaluation palette.
 - Command palette (`Ctrl/Cmd + K`), Zen mode (`F12` or `` ` ``), and shortcuts from `F2` to `F10` for report, re-analysis, settings and tsumego.
-- Eleven UI languages: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Español, Français, Русский, Türkçe, Українська.
+- Five UI languages: English, 简体中文, 繁體中文, 日本語 and 한국어 — the same five this README is available in.
 - Native window, file dialogs and offline resources via Tauri 2 — no browser tab required.
 
 ## Tech stack
@@ -134,7 +134,7 @@ katrain/              Python core and headless server
 frontend/             React 19 UI
   src/components/     board, coach, sidebar, modals, layout
   src/stores/         game state, settings, coach session
-  src/locales/        11 UI translations
+  src/locales/        5 UI translations
 src-tauri/            Tauri 2 host, Rust commands (speech, dialogs)
 spec/                 PyInstaller build definition
 scripts/              packaging entry point (build_package.sh)

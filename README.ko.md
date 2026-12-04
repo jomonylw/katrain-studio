@@ -75,7 +75,7 @@ KaTrain Studio는 클래식 KaTrain의 바둑판, 분석, SGF 기능을 **Tauri 
 
 - 4가지 바둑판 테마(신카야, 웜 월넛, 소프트 밤부, 미드나이트 슬레이트)와 색약 친화적 평가 색상.
 - 명령 팔레트(`Ctrl/Cmd + K`), 선 모드(`F12` 또는 `` ` ``), `F2`–`F10` 리포트/재분석/설정/사활 단축키.
-- 11개 UI 언어: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Español, Français, Русский, Türkçe, Українська.
+- 5개 UI 언어: English, 简体中文, 繁體中文, 日本語, 한국어(이 README와 동일한 5개 언어).
 - Tauri 2 네이티브 창, 파일 대화상자, 오프라인 리소스. 브라우저 탭이 필요 없습니다.
 
 ## 기술 스택
@@ -134,7 +134,7 @@ katrain/              Python 코어와 헤드리스 서버
 frontend/             React 19 UI
   src/components/     바둑판, 코치, 사이드바, 모달, 레이아웃
   src/stores/         대국 상태, 설정, 코치 세션
-  src/locales/        11개 UI 번역
+  src/locales/        5개 UI 번역
 src-tauri/            Tauri 2 호스트와 Rust 명령(음성, 대화상자)
 spec/                 PyInstaller 빌드 정의
 scripts/              패키징 진입점(build_package.sh)
