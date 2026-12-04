@@ -57,6 +57,14 @@
 /scripts/*
 !/scripts/build_package.sh
 
+# only the five wired UI locales are published; partial legacy exports stay local
+/frontend/src/locales/de.json
+/frontend/src/locales/es.json
+/frontend/src/locales/fr.json
+/frontend/src/locales/ru.json
+/frontend/src/locales/tr.json
+/frontend/src/locales/ua.json
+
 # ---------------------------------------------------------------- Python
 __pycache__/
 *.py[cod]
