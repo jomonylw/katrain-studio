@@ -35,11 +35,15 @@ import {
   type StoneColor,
 } from "@/lib/puzzleGoRules";
 import {
+  localizeFoundationsUnit,
+  localizePackBadge,
   localizePackLevel,
   localizePackTitle,
   localizePuzzleIntent,
   localizePuzzlePrompt,
   localizePuzzleTitle,
+  localizeTierLabel,
+  resolvePuzzleText,
 } from "@/lib/puzzleI18n";
 import { cn, gtpToCoords } from "@/lib/utils";
 import { llmConfig, useCoachStore } from "@/stores/coachStore";
@@ -100,6 +104,7 @@ export function PuzzleBankView({
   const [boardLoadBusy, setBoardLoadBusy] = useState(false);
 
   const [catalog, setCatalog] = useState<PuzzleCatalog | null>(null);
+  const [selectedTier, setSelectedTier] = useState<string>("beginner");
   const [selectedPack, setSelectedPack] = useState<string>("");
   const [selectedIntent, setSelectedIntent] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<"all" | "unsolved" | "wrong">("all");
@@ -201,9 +206,19 @@ export function PuzzleBankView({
         } else {
           const targetPack = cat.resume?.pack || "basics";
           const targetId = cat.resume?.puzzle_id || null;
+          const packMeta = cat.packs.find((p) => p.id === targetPack);
+          if (packMeta?.tier) {
+            setSelectedTier(packMeta.tier);
+          }
+          const needsUnit = packMeta && (packMeta.count > 200 || packMeta.id === "foundations_13") && packMeta.units > 1;
+          const targetUnit = needsUnit
+            ? (cat.resume?.unit ??
+                packMeta.unit_stats?.find((u) => u.solved < u.total)?.unit ??
+                1)
+            : null;
           pendingResumeIdRef.current = targetId;
           setSelectedIntent(null);
-          setSelectedUnit(null);
+          setSelectedUnit(targetUnit);
           setStatusFilter("all");
           setSelectedPack(targetPack);
           // If the same pack is already loaded in memory, jump directly to the resumed puzzle
@@ -287,7 +302,8 @@ export function PuzzleBankView({
     (newSym?: number) => {
       clearTimers();
       if (!rawPuzzle) return;
-      const nextSym = newSym !== undefined ? newSym : randomSym ? Math.floor(Math.random() * 8) : 0;
+      const lockSym = rawPuzzle.pack === "foundations_13" || rawPuzzle.answer_mode === "point";
+      const nextSym = lockSym ? 0 : newSym !== undefined ? newSym : randomSym ? Math.floor(Math.random() * 8) : 0;
       setSym(nextSym);
       const sz = rawPuzzle.board_size;
       const initialStones: BoardStone[] = rawPuzzle.stones.map(([x, y, player]) => {
@@ -388,6 +404,43 @@ export function PuzzleBankView({
       if (!activePuzzle || !curNode || status !== "playing") return;
       const playerColor: StoneColor = activePuzzle.to_play;
       const oppColor: StoneColor = playerColor === "B" ? "W" : "B";
+      const localizedExp = resolvePuzzleText(activePuzzle.i18n?.explanation, lang, "");
+
+      // Point-selection mode (e.g. trueEye / legalMove): click target intersection directly without placing a stone
+      if (activePuzzle.answer_mode === "point") {
+        const pt = gtpToCoords(gtp);
+        if (!pt) return;
+        const occupied = stones.some((s) => s.x === pt[0] && s.y === pt[1]);
+        if (occupied) return;
+        const kids = curNode.children || [];
+        const match = kids.find((c) => c.move?.toUpperCase() === gtp.toUpperCase());
+        if (match && match.result !== "fail") {
+          setStatus("solved");
+          setLastMove(gtp);
+          setWrongMove(null);
+          if (soundEnabled) void soundEngine.play("stone");
+          const exp = localizedExp || match.explanation?.trim() || "";
+          const hasRealExp = Boolean(exp && !/^(correct!?|right!?)$/i.test(exp));
+          setStatusNote(
+            hasRealExp
+              ? t("puzzle:status-solved-exp", { exp }, "Nice! {exp}")
+              : t("puzzle:status-solved", undefined, "Nice! Puzzle solved.")
+          );
+          recordOutcome(activePuzzle, true);
+          if (autoNext) {
+            autoNextTimerRef.current = setTimeout(() => goNext(), hasRealExp ? 2400 : 1000);
+          }
+        } else {
+          setWrongMove(gtp);
+          setStatus("failed");
+          setStatusNote(
+            t("puzzle:status-point-wrong", { move: gtp }, "{move} is not the right point. Check the clues and try again.")
+          );
+          recordOutcome(activePuzzle, false);
+        }
+        return;
+      }
+
       const applied = applyPuzzleMove(stones, activePuzzle.board_size, gtp, playerColor);
       if (!applied.ok) {
         if (applied.reason === "suicide") {
@@ -440,7 +493,7 @@ export function PuzzleBankView({
       if (!oppKids.length) {
         // Reached winning leaf!
         setStatus("solved");
-        const exp = match.explanation?.trim() || "";
+        const exp = localizedExp || match.explanation?.trim() || "";
         const hasRealExp = Boolean(exp && !/^(correct!?|right!?)$/i.test(exp));
         setStatusNote(
           hasRealExp
@@ -494,7 +547,7 @@ export function PuzzleBankView({
         }
       }, 260);
     },
-    [activePuzzle, autoNext, curNode, goNext, recordOutcome, soundEnabled, status, stones, t]
+    [activePuzzle, autoNext, curNode, goNext, lang, recordOutcome, soundEnabled, status, stones, t]
   );
 
   // KataGo local verification + real-capture stepped 3-move punishment
@@ -872,7 +925,10 @@ export function PuzzleBankView({
             </span>
             {selectedUnit !== null && (
               <span className="text-muted-foreground">
-                · {t("puzzle:unit-label", { unit: selectedUnit }, "Unit {unit}")}
+                ·{" "}
+                {selectedPack === "foundations_13"
+                  ? localizeFoundationsUnit(selectedUnit, t)
+                  : t("puzzle:unit-label", { unit: selectedUnit }, "Unit {unit}")}
               </span>
             )}
             <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", drawerOpen && "rotate-180")} />
@@ -941,111 +997,193 @@ export function PuzzleBankView({
         </div>
       </div>
 
-      {/* Floating Pack / Intent / Unit Selector — overlays cleanly without squishing the board */}
+      {/* Floating 5-Tier Pack / Intent / Unit Selector — overlays cleanly without squishing the board */}
       {drawerOpen && catalog && (
-        <div className="absolute left-0 right-0 top-12 z-20 max-h-[70%] overflow-y-auto rounded-xl border border-border bg-card p-3.5 shadow-xl space-y-2.5 text-xs">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {catalog.packs.map((pack) => {
-              const active = !selectedIntent && selectedPack === pack.id;
+        <div className="absolute left-0 right-0 top-12 z-20 max-h-[76%] overflow-y-auto rounded-xl border border-border bg-card p-3.5 shadow-xl space-y-3 text-xs">
+          {/* 5-Tier Rank Tabs */}
+          <div className="flex flex-wrap items-center gap-1 border-b border-border/60 pb-2.5">
+            {(catalog.tiers || ["beginner", "elementary", "intermediate", "advanced", "dan"]).map((tier) => {
+              const tierPacks = catalog.packs.filter((p) => (p.tier || "beginner") === tier);
+              if (tierPacks.length === 0) return null;
+              const isTierActive = selectedTier === tier;
               return (
                 <button
-                  key={pack.id}
+                  key={tier}
                   type="button"
-                  onClick={() => {
-                    setSelectedIntent(null);
-                    setSelectedPack(pack.id);
-                    setSelectedUnit(null);
-                    setDrawerOpen(false);
-                  }}
+                  onClick={() => setSelectedTier(tier)}
                   className={cn(
-                    "flex flex-col items-start rounded-md border p-2 text-left transition-colors",
-                    active
-                      ? "border-primary/60 bg-primary/10"
-                      : "border-border/70 bg-card/60 hover:bg-secondary/60"
+                    "rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer",
+                    isTierActive
+                      ? "bg-primary text-primary-foreground shadow-2xs"
+                      : "bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
                   )}
                 >
-                  <div className="font-medium text-foreground">
-                    {localizePackTitle(pack.id, pack.title, t)}
-                  </div>
-                  <div className="mt-0.5 text-[10px] text-muted-foreground">
-                    {localizePackLevel(pack.id, pack.level, t)}
-                  </div>
-                  <div className="mt-1.5 text-[10px] tabular-nums text-muted-foreground">
-                    {t(
-                      "puzzle:pack-count",
-                      { solved: pack.solved, count: pack.count },
-                      "{solved} / {count}"
-                    )}
-                  </div>
+                  {localizeTierLabel(tier, t)}
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-muted-foreground">
-                {t("puzzle:by-intent", undefined, "By Coach Focus:")}
-              </span>
-              {INTENT_KEYS.map((key) => {
-                const stat = catalog.intents[key];
-                if (!stat || stat.total === 0) return null;
+          {/* 3-4 Clean Pack Cards for the Selected Tier */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+            {catalog.packs
+              .filter((p) => (p.tier || "beginner") === selectedTier)
+              .map((pack) => {
+                const active = !selectedIntent && selectedPack === pack.id;
+                const badgeText = localizePackBadge(pack.badge, t);
+                const pct = pack.count > 0 ? Math.min(100, Math.round((pack.solved / pack.count) * 100)) : 0;
                 return (
                   <button
-                    key={key}
+                    key={pack.id}
                     type="button"
                     onClick={() => {
-                      setSelectedIntent(key);
-                      setSelectedPack("");
+                      setSelectedIntent(null);
+                      setSelectedPack(pack.id);
+                      const needsUnit = (pack.count > 200 || pack.id === "foundations_13") && pack.units > 1;
+                      const nextUnit = needsUnit
+                        ? (pack.unit_stats?.find((u) => u.solved < u.total)?.unit ?? 1)
+                        : null;
+                      setSelectedUnit(nextUnit);
+                      setDrawerOpen(false);
+                    }}
+                    className={cn(
+                      "flex flex-col items-start rounded-lg border p-2.5 text-left transition-colors cursor-pointer",
+                      active
+                        ? "border-primary/60 bg-primary/10"
+                        : "border-border/70 bg-card/60 hover:bg-secondary/60"
+                    )}
+                  >
+                    <div className="flex w-full items-start justify-between gap-1.5">
+                      <div className="font-medium text-foreground leading-snug">
+                        {localizePackTitle(pack.id, pack.title, t)}
+                      </div>
+                      {badgeText && (
+                        <span
+                          className={cn(
+                            "shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-medium",
+                            pack.badge === "classic"
+                              ? "bg-amber-500/12 text-amber-700 dark:text-amber-300"
+                              : pack.badge === "topic_13"
+                                ? "bg-sky-500/12 text-sky-700 dark:text-sky-300"
+                                : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                          )}
+                        >
+                          {badgeText}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 text-[10px] text-muted-foreground">
+                      {localizePackLevel(pack.id, pack.level, t)}
+                    </div>
+                    <div className="mt-2 flex w-full items-center justify-between text-[10px] tabular-nums text-muted-foreground">
+                      <span>
+                        {t("puzzle:pack-count", { solved: pack.solved, count: pack.count }, "{solved} / {count}")}
+                      </span>
+                      {pack.units > 1 && <span>{t("puzzle:units-count", { count: pack.units }, "{count} units")}</span>}
+                    </div>
+                    <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-secondary">
+                      <div className="h-full rounded-full bg-primary/80 transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                  </button>
+                );
+              })}
+          </div>
+
+          {/* Unit / Topic Selector for Current Pack */}
+          {!selectedIntent && currentPackMeta && unitNumbers.length > 1 && (
+            <div className="space-y-1.5 border-t border-border/50 pt-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  {selectedPack === "foundations_13"
+                    ? t("puzzle:topics-prefix", undefined, "Topics (13×13):")
+                    : t("puzzle:units-prefix", undefined, "Units (25 / unit):")}
+                </span>
+                {currentPackMeta.count <= 200 && selectedPack !== "foundations_13" && (
+                  <button
+                    type="button"
+                    onClick={() => {
                       setSelectedUnit(null);
                       setDrawerOpen(false);
                     }}
                     className={cn(
-                      "rounded px-2 py-0.5 text-[11px] transition-colors",
-                      selectedIntent === key
-                        ? "bg-primary/15 font-medium text-primary"
-                        : "bg-secondary/60 text-muted-foreground hover:text-foreground"
+                      "rounded px-1.5 py-0.5 text-[10px] cursor-pointer",
+                      selectedUnit === null
+                        ? "bg-secondary font-medium text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    {localizePuzzleIntent(key, t)} ({stat.solved}/{stat.total})
+                    {t("puzzle:filter-all", undefined, "All")}
                   </button>
-                );
-              })}
+                )}
+              </div>
+              <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto pr-1">
+                {unitNumbers.map((u) => {
+                  const uStat = currentPackMeta.unit_stats?.find((s) => s.unit === u);
+                  const done = Boolean(uStat && uStat.total > 0 && uStat.solved >= uStat.total);
+                  const started = Boolean(uStat && uStat.solved > 0 && !done);
+                  return (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => {
+                        setSelectedUnit(u);
+                        setDrawerOpen(false);
+                      }}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10.5px] tabular-nums transition-colors cursor-pointer border",
+                        selectedUnit === u
+                          ? "border-primary/60 bg-primary/15 font-semibold text-primary"
+                          : done
+                            ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                            : started
+                              ? "border-border/70 bg-secondary/70 text-foreground"
+                              : "border-transparent bg-secondary/40 text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      <span>
+                        {selectedPack === "foundations_13" ? `${u}. ${localizeFoundationsUnit(u, t)}` : u}
+                      </span>
+                      {uStat && (
+                        <span className="text-[9.5px] opacity-75">
+                          {uStat.solved}/{uStat.total}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          )}
 
-            {!selectedIntent && unitNumbers.length > 1 && (
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="text-[11px] text-muted-foreground">
-                  {t("puzzle:units-prefix", undefined, "Unit:")}
-                </span>
+          {/* Quick Coach Intent Filter */}
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2">
+            <span className="text-[11px] text-muted-foreground">
+              {t("puzzle:by-intent", undefined, "By Coach Focus:")}
+            </span>
+            {INTENT_KEYS.map((key) => {
+              const stat = catalog.intents[key];
+              if (!stat || stat.total === 0) return null;
+              return (
                 <button
+                  key={key}
                   type="button"
-                  onClick={() => setSelectedUnit(null)}
+                  onClick={() => {
+                    setSelectedIntent(key);
+                    setSelectedPack("");
+                    setSelectedUnit(null);
+                    setDrawerOpen(false);
+                  }}
                   className={cn(
-                    "rounded px-1.5 py-0.5 text-[10px]",
-                    selectedUnit === null ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
+                    "rounded px-2 py-0.5 text-[11px] transition-colors cursor-pointer",
+                    selectedIntent === key
+                      ? "bg-primary/15 font-medium text-primary"
+                      : "bg-secondary/60 text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {t("puzzle:filter-all", undefined, "All")}
+                  {localizePuzzleIntent(key, t)} ({stat.solved}/{stat.total})
                 </button>
-                {unitNumbers.map((u) => (
-                  <button
-                    key={u}
-                    type="button"
-                    onClick={() => {
-                      setSelectedUnit(u);
-                      setDrawerOpen(false);
-                    }}
-                    className={cn(
-                      "rounded px-1.5 py-0.5 text-[10px] tabular-nums",
-                      selectedUnit === u ? "bg-primary/15 font-medium text-primary" : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {u}
-                  </button>
-                ))}
-              </div>
-            )}
+              );
+            })}
           </div>
         </div>
       )}
@@ -1124,7 +1262,11 @@ export function PuzzleBankView({
                           : "bg-white border-slate-400"
                       )}
                     />
-                    <span>{localizePuzzleTitle(activePuzzle.title, t)}</span>
+                    <span>
+                      {activePuzzle.i18n?.title
+                        ? resolvePuzzleText(activePuzzle.i18n.title, lang, activePuzzle.title)
+                        : localizePuzzleTitle(activePuzzle.title, t)}
+                    </span>
                     {activePuzzle.solved && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />}
                   </div>
                   <span className="text-[11px] tabular-nums text-muted-foreground">
@@ -1140,7 +1282,9 @@ export function PuzzleBankView({
 
               {/* Prompt */}
               <p className="text-[13px] leading-relaxed text-foreground/90">
-                {localizePuzzlePrompt(activePuzzle.prompt, t)}
+                {activePuzzle.i18n?.prompt
+                  ? resolvePuzzleText(activePuzzle.i18n.prompt, lang, activePuzzle.prompt)
+                  : localizePuzzlePrompt(activePuzzle.prompt, t)}
               </p>
 
               {/* Level 1-3 Socratic Hint */}
@@ -1153,11 +1297,24 @@ export function PuzzleBankView({
                         ? t("puzzle:hint-tier-2", undefined, "Focus Area (3×3 zone highlighted)")
                         : t("puzzle:hint-tier-3", { move: currentBestMove || "—" }, "Best first move: {move}")}
                   </div>
-                  {activePuzzle.hint && <p className="text-muted-foreground">{activePuzzle.hint}</p>}
-                  {hintTier >= 3 && currentBestExplanation && (
+                  {(activePuzzle.i18n?.hint || activePuzzle.hint) && (
+                    <p className="text-muted-foreground">
+                      {activePuzzle.i18n?.hint
+                        ? resolvePuzzleText(activePuzzle.i18n.hint, lang, activePuzzle.hint)
+                        : activePuzzle.hint}
+                    </p>
+                  )}
+                  {hintTier >= 3 && (activePuzzle.i18n?.explanation || currentBestExplanation) && (
                     <p className="border-t border-amber-500/20 pt-1 text-foreground/90">
                       {t("puzzle:explanation-prefix", undefined, "Explanation: ")}
-                      <PuzzleProseWithCoords text={currentBestExplanation} onHover={setHighlightCoord} />
+                      <PuzzleProseWithCoords
+                        text={
+                          activePuzzle.i18n?.explanation
+                            ? resolvePuzzleText(activePuzzle.i18n.explanation, lang, currentBestExplanation || "")
+                            : currentBestExplanation || ""
+                        }
+                        onHover={setHighlightCoord}
+                      />
                     </p>
                   )}
                 </div>
@@ -1274,18 +1431,20 @@ export function PuzzleBankView({
                   {t("puzzle:btn-retry", undefined, "Retry (R)")}
                 </Button>
 
-                {(status === "off_tree" || status === "failed") && wrongMove && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 gap-1 text-xs"
-                    disabled={refuteBusy}
-                    onClick={() => void handleKataGoRefute()}
-                  >
-                    {refuteBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Cpu className="h-3.5 w-3.5" />}
-                    {t("puzzle:btn-verify-katago", undefined, "Verify with KataGo")}
-                  </Button>
-                )}
+                {(status === "off_tree" || status === "failed") &&
+                  wrongMove &&
+                  activePuzzle.answer_mode !== "point" && (
+                    <Button
+                      size="sm"
+                      variant={activePuzzle.classic_one_move ? "default" : "outline"}
+                      className="h-7 gap-1 text-xs"
+                      disabled={refuteBusy}
+                      onClick={() => void handleKataGoRefute()}
+                    >
+                      {refuteBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Cpu className="h-3.5 w-3.5" />}
+                      {t("puzzle:btn-verify-katago", undefined, "Verify with KataGo")}
+                    </Button>
+                  )}
 
                 <Button
                   size="sm"
@@ -1298,21 +1457,23 @@ export function PuzzleBankView({
                   {t("puzzle:btn-ask-coach", undefined, "Ask Coach")}
                 </Button>
 
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 gap-1 text-xs"
-                  disabled={boardLoadBusy}
-                  onClick={() => void handleLoadToMainBoard()}
-                  title={t(
-                    "puzzle:btn-spar-tooltip",
-                    undefined,
-                    "Load this puzzle onto the main board and spar against full-strength KataGo"
-                  )}
-                >
-                  {boardLoadBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Swords className="h-3.5 w-3.5" />}
-                  {t("puzzle:btn-spar-board", undefined, "Spar on Main Board")}
-                </Button>
+                {activePuzzle.answer_mode !== "point" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 gap-1 text-xs"
+                    disabled={boardLoadBusy}
+                    onClick={() => void handleLoadToMainBoard()}
+                    title={t(
+                      "puzzle:btn-spar-tooltip",
+                      undefined,
+                      "Load this puzzle onto the main board and spar against full-strength KataGo"
+                    )}
+                  >
+                    {boardLoadBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Swords className="h-3.5 w-3.5" />}
+                    {t("puzzle:btn-spar-board", undefined, "Spar on Main Board")}
+                  </Button>
+                )}
               </div>
 
               <div className="flex items-center justify-between pt-1">

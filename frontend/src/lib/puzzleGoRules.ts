@@ -15,6 +15,13 @@ export interface PuzzleTreeNode {
   children?: PuzzleTreeNode[];
 }
 
+export interface PuzzleItemI18n {
+  title?: Record<string, string>;
+  prompt?: Record<string, string>;
+  hint?: Record<string, string>;
+  explanation?: Record<string, string>;
+}
+
 export interface PuzzleItem {
   id: string;
   pack: string;
@@ -35,10 +42,21 @@ export interface PuzzleItem {
   tree: PuzzleTreeNode;
   solved?: boolean;
   wrong?: boolean;
+  answer_mode?: "point" | string;
+  classic_one_move?: boolean;
+  i18n?: PuzzleItemI18n;
+}
+
+export interface PuzzleUnitStat {
+  unit: number;
+  total: number;
+  solved: number;
 }
 
 export interface PuzzlePackMeta {
   id: string;
+  tier?: string;
+  badge?: string;
   title: string;
   subtitle: string;
   level: string;
@@ -47,17 +65,20 @@ export interface PuzzlePackMeta {
   units: number;
   solved: number;
   wrong: number;
+  unit_stats?: PuzzleUnitStat[];
 }
 
 export interface PuzzleCatalog {
   total: number;
   solved: number;
   wrong: number;
+  tiers?: string[];
   packs: PuzzlePackMeta[];
   intents: Record<string, { total: number; solved: number }>;
   resume: {
     pack: string;
     puzzle_id: string | null;
+    unit?: number | null;
   };
 }
 

@@ -188,3 +188,4 @@ llm.config.*
 /screenshot/*
 !/screenshot/screenshot.png
 
+go_ai/

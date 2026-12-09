@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional
 _LOCK = threading.RLock()
 _CATALOG_CACHE: Optional[Dict[str, Any]] = None
 _PACK_CACHE: Dict[str, List[Dict[str, Any]]] = {}
+_META_CACHE: Dict[str, List[tuple[str, int, str]]] = {}
 
 
 def _puzzles_dir() -> Path:
@@ -96,6 +97,19 @@ def _load_pack(pack_id: str) -> List[Dict[str, Any]]:
         return items
 
 
+def _load_pack_meta(pack_id: str) -> List[tuple[str, int, str]]:
+    with _LOCK:
+        if pack_id in _META_CACHE:
+            return _META_CACHE[pack_id]
+        items = _load_pack(pack_id)
+        meta = [
+            (str(it["id"]), int(it.get("unit") or 1), str(it.get("intent") or "life_and_weak_groups"))
+            for it in items
+        ]
+        _META_CACHE[pack_id] = meta
+        return meta
+
+
 def get_catalog() -> Dict[str, Any]:
     raw = _load_raw_catalog()
     progress = load_progress()
@@ -104,47 +118,81 @@ def get_catalog() -> Dict[str, Any]:
 
     packs_out = []
     intent_totals: Dict[str, Dict[str, int]] = {}
+    valid_id_unit: Dict[str, tuple[str, int]] = {}
+
     for pack in raw.get("packs") or []:
         pid = pack["id"]
-        items = _load_pack(pid)
-        solved_count = sum(1 for it in items if it["id"] in solved_set)
-        wrong_count = sum(1 for it in items if it["id"] in wrong_set and it["id"] not in solved_set)
-        for it in items:
-            intent = it.get("intent") or "life_and_weak_groups"
-            slot = intent_totals.setdefault(intent, {"total": 0, "solved": 0})
-            slot["total"] += 1
-            if it["id"] in solved_set:
-                slot["solved"] += 1
+        meta = _load_pack_meta(pid)
+        solved_count = 0
+        wrong_count = 0
+        unit_totals: Dict[int, List[int]] = {}  # unit -> [total, solved]
+
+        for item_id, unit, intent in meta:
+            valid_id_unit[item_id] = (pid, unit)
+            is_solved = item_id in solved_set
+            if is_solved:
+                solved_count += 1
+            elif item_id in wrong_set:
+                wrong_count += 1
+
+            u_slot = unit_totals.get(unit)
+            if u_slot is None:
+                unit_totals[unit] = [1, 1 if is_solved else 0]
+            else:
+                u_slot[0] += 1
+                if is_solved:
+                    u_slot[1] += 1
+
+            slot = intent_totals.get(intent)
+            if slot is None:
+                intent_totals[intent] = {"total": 1, "solved": 1 if is_solved else 0}
+            else:
+                slot["total"] += 1
+                if is_solved:
+                    slot["solved"] += 1
+
+        unit_stats = [
+            {"unit": u, "total": vals[0], "solved": vals[1]}
+            for u, vals in sorted(unit_totals.items())
+        ]
         packs_out.append(
             {
                 **pack,
                 "solved": solved_count,
                 "wrong": wrong_count,
+                "unit_stats": unit_stats,
             }
         )
 
     total_solved = sum(p["solved"] for p in packs_out)
     total_wrong = sum(p["wrong"] for p in packs_out)
-    valid_ids = {it["id"] for p in raw.get("packs") or [] for it in _load_pack(p["id"])}
 
     last_pack = progress.get("last_pack") or (packs_out[0]["id"] if packs_out else "basics")
     last_puzzle_id = progress.get("last_puzzle_id")
-    if last_puzzle_id and last_puzzle_id not in valid_ids:
+    last_unit: Optional[int] = None
+    if last_puzzle_id and last_puzzle_id in valid_id_unit:
+        last_pack, last_unit = valid_id_unit[last_puzzle_id]
+    else:
         last_puzzle_id = None
     if not last_puzzle_id and packs_out:
-        first_items = _load_pack(last_pack)
-        first_unsolved = next((it["id"] for it in first_items if it["id"] not in solved_set), None)
-        last_puzzle_id = first_unsolved or (first_items[0]["id"] if first_items else None)
+        first_meta = _load_pack_meta(last_pack)
+        first_unsolved = next(((iid, u) for iid, u, _ in first_meta if iid not in solved_set), None)
+        if first_unsolved:
+            last_puzzle_id, last_unit = first_unsolved
+        elif first_meta:
+            last_puzzle_id, last_unit = first_meta[0][0], first_meta[0][1]
 
     return {
         "total": int(raw.get("total") or 0),
         "solved": total_solved,
         "wrong": total_wrong,
+        "tiers": list(raw.get("tiers") or ["beginner", "elementary", "intermediate", "advanced", "dan"]),
         "packs": packs_out,
         "intents": intent_totals,
         "resume": {
             "pack": last_pack,
             "puzzle_id": last_puzzle_id,
+            "unit": last_unit,
         },
     }
 
@@ -191,7 +239,7 @@ def list_puzzles(
         )
 
     total = len(filtered)
-    sliced = filtered[: max(1, min(1500, int(limit or 200)))]
+    sliced = filtered[: max(1, min(600, int(limit or 200)))]
     return {"puzzles": sliced, "total": total}
 
 

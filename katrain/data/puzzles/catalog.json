@@ -1,9 +1,18 @@
 {
-  "version": 1,
-  "total": 1218,
+  "version": 2,
+  "total": 11015,
+  "tiers": [
+    "beginner",
+    "elementary",
+    "intermediate",
+    "advanced",
+    "dan"
+  ],
   "packs": [
     {
       "id": "basics",
+      "tier": "beginner",
+      "badge": "curated",
       "title": "启蒙基本功",
       "subtitle": "救棋 · 吃子 · 连接 · 分断（9路）",
       "level": "零基础 → 18级",
@@ -11,12 +20,14 @@
         "save_or_capture",
         "connect_or_cut"
       ],
+      "file": "basics.json",
       "count": 8,
-      "units": 1,
-      "file": "basics.json"
+      "units": 1
     },
     {
       "id": "beginner_graded",
+      "tier": "beginner",
+      "badge": "curated",
       "title": "入门分级题集 · Vol.1",
       "subtitle": "经典入门分级（吃子 · 救棋 · 连接 · 基础死活）",
       "level": "25级 → 16级",
@@ -25,24 +36,44 @@
         "connect_or_cut",
         "life_and_weak_groups"
       ],
+      "file": "beginner_graded.json",
       "count": 170,
-      "units": 9,
-      "file": "beginner_graded.json"
+      "units": 9
     },
     {
       "id": "capture_seq",
+      "tier": "beginner",
+      "badge": "multi_step",
       "title": "连续吃子专项",
       "subtitle": "双打吃 · 倒扑 · 接不归 · 征吃（9路多步）",
       "level": "18级 → 12级",
       "intents": [
         "save_or_capture"
       ],
+      "file": "capture_seq.json",
       "count": 120,
-      "units": 6,
-      "file": "capture_seq.json"
+      "units": 6
+    },
+    {
+      "id": "foundations_13",
+      "tier": "beginner",
+      "badge": "topic_13",
+      "title": "13路基础专题 · 10大基本功",
+      "subtitle": "数气提子 · 连接 · 逃跑 · 做眼 · 征子 · 枷吃 · 真假眼",
+      "level": "20级 → 14级",
+      "intents": [
+        "save_or_capture",
+        "connect_or_cut",
+        "life_and_weak_groups"
+      ],
+      "count": 420,
+      "units": 10,
+      "file": "foundations_13.json"
     },
     {
       "id": "tsumego_easy",
+      "tier": "elementary",
+      "badge": "multi_step",
       "title": "死活与手筋 · 入门",
       "subtitle": "Go Game Guru 精选基础局部题",
       "level": "15级 → 10级",
@@ -50,12 +81,14 @@
         "life_and_weak_groups",
         "save_or_capture"
       ],
+      "file": "tsumego_easy.json",
       "count": 139,
-      "units": 7,
-      "file": "tsumego_easy.json"
+      "units": 7
     },
     {
       "id": "tesuji_501",
+      "tier": "elementary",
+      "badge": "multi_step",
       "title": "经典手筋 501 题",
       "subtitle": "多步局部手筋 · 联络 · 分断 · 弃子",
       "level": "15级 → 5级",
@@ -64,12 +97,43 @@
         "save_or_capture",
         "life_and_weak_groups"
       ],
+      "file": "tesuji_501.json",
       "count": 503,
-      "units": 26,
-      "file": "tesuji_501.json"
+      "units": 26
+    },
+    {
+      "id": "classic_ld_beginner",
+      "tier": "elementary",
+      "badge": "classic",
+      "title": "赵治勋死活 · 初级",
+      "subtitle": "赵治勋死活辞典初级 + 石榑郁郎 123 题（MIT）",
+      "level": "12级 → 9级",
+      "intents": [
+        "life_and_weak_groups"
+      ],
+      "file": "classic_ld_beginner.json",
+      "count": 1056,
+      "units": 43
+    },
+    {
+      "id": "lee_tesuji_easy",
+      "tier": "elementary",
+      "badge": "classic",
+      "title": "李昌镐手筋 · 入门",
+      "subtitle": "李昌镐精讲手筋基础篇（MIT）",
+      "level": "12级 → 9级",
+      "intents": [
+        "connect_or_cut",
+        "save_or_capture"
+      ],
+      "file": "lee_tesuji_easy.json",
+      "count": 285,
+      "units": 12
     },
     {
       "id": "tsumego_medium",
+      "tier": "intermediate",
+      "badge": "multi_step",
       "title": "死活与手筋 · 进阶",
       "subtitle": "Go Game Guru 精选中级实战计算",
       "level": "10级 → 5级",
@@ -77,12 +141,43 @@
         "life_and_weak_groups",
         "connect_or_cut"
       ],
+      "file": "tsumego_medium.json",
       "count": 139,
-      "units": 7,
-      "file": "tsumego_medium.json"
+      "units": 7
+    },
+    {
+      "id": "classic_ld_intermediate",
+      "tier": "intermediate",
+      "badge": "classic",
+      "title": "赵治勋死活 · 中级",
+      "subtitle": "赵治勋死活辞典中级 + 前田陈尔中级（MIT）",
+      "level": "8级 → 5级",
+      "intents": [
+        "life_and_weak_groups"
+      ],
+      "file": "classic_ld_intermediate.json",
+      "count": 1573,
+      "units": 63
+    },
+    {
+      "id": "lee_tesuji_medium",
+      "tier": "intermediate",
+      "badge": "classic",
+      "title": "李昌镐手筋 · 进阶",
+      "subtitle": "李昌镐精讲手筋中级篇（MIT）",
+      "level": "8级 → 5级",
+      "intents": [
+        "connect_or_cut",
+        "save_or_capture"
+      ],
+      "file": "lee_tesuji_medium.json",
+      "count": 254,
+      "units": 11
     },
     {
       "id": "tsumego_hard",
+      "tier": "advanced",
+      "badge": "multi_step",
       "title": "死活与手筋 · 挑战",
       "subtitle": "Go Game Guru 精选高级死活手筋",
       "level": "5级 → 段位",
@@ -90,9 +185,81 @@
         "life_and_weak_groups",
         "territory"
       ],
+      "file": "tsumego_hard.json",
       "count": 139,
-      "units": 7,
-      "file": "tsumego_hard.json"
+      "units": 7
+    },
+    {
+      "id": "classic_tesuji_high",
+      "tier": "advanced",
+      "badge": "classic",
+      "title": "经典手筋精选 · 冲段",
+      "subtitle": "濑越宪作 / 小林觉等高段手筋精选（MIT）",
+      "level": "4级 → 1级",
+      "intents": [
+        "connect_or_cut",
+        "save_or_capture"
+      ],
+      "file": "classic_tesuji_high.json",
+      "count": 1005,
+      "units": 41
+    },
+    {
+      "id": "lee_tesuji_hard",
+      "tier": "advanced",
+      "badge": "classic",
+      "title": "李昌镐手筋 · 高级",
+      "subtitle": "李昌镐精讲手筋冲段与挑战篇（MIT）",
+      "level": "4级 → 段位",
+      "intents": [
+        "connect_or_cut",
+        "save_or_capture"
+      ],
+      "file": "lee_tesuji_hard.json",
+      "count": 171,
+      "units": 7
+    },
+    {
+      "id": "classic_ld_advanced",
+      "tier": "dan",
+      "badge": "classic",
+      "title": "赵治勋死活 · 高级",
+      "subtitle": "赵治勋死活辞典高级 + 前田陈尔高段（MIT）",
+      "level": "1段+",
+      "intents": [
+        "life_and_weak_groups"
+      ],
+      "file": "classic_ld_advanced.json",
+      "count": 1205,
+      "units": 49
+    },
+    {
+      "id": "hashimoto_tsumego",
+      "tier": "dan",
+      "badge": "classic",
+      "title": "桥本宇太郎死活全集",
+      "subtitle": "一年诘棋 · 风与刻 · 名作三百选（MIT）",
+      "level": "1段+",
+      "intents": [
+        "life_and_weak_groups"
+      ],
+      "file": "hashimoto_tsumego.json",
+      "count": 1989,
+      "units": 80
+    },
+    {
+      "id": "tesuji_encyclopedia",
+      "tier": "dan",
+      "badge": "classic",
+      "title": "手筋大辞典 · 段位",
+      "subtitle": "高段经典手筋大辞典全集（MIT）",
+      "level": "1段+",
+      "intents": [
+        "connect_or_cut"
+      ],
+      "file": "tesuji_encyclopedia.json",
+      "count": 1839,
+      "units": 74
     }
   ]
 }

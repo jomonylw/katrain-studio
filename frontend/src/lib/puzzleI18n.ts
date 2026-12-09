@@ -69,11 +69,73 @@ export function localizePackLevel(packId: string, fallback: string, t: Translate
   return t(`puzzle:pack-${packId}-level`, undefined, fallback);
 }
 
+export function localizeTierLabel(tier: string, t: TranslateFn): string {
+  switch (tier) {
+    case "beginner":
+      return t("puzzle:tier-beginner", undefined, "Beginner (25k–16k)");
+    case "elementary":
+      return t("puzzle:tier-elementary", undefined, "Elementary (15k–9k)");
+    case "intermediate":
+      return t("puzzle:tier-intermediate", undefined, "Intermediate (8k–5k)");
+    case "advanced":
+      return t("puzzle:tier-advanced", undefined, "Advanced (4k–1k)");
+    case "dan":
+      return t("puzzle:tier-dan", undefined, "Dan (1D+)");
+    default:
+      return tier;
+  }
+}
+
+export function localizePackBadge(badge: string | undefined, t: TranslateFn): string {
+  switch (badge) {
+    case "curated":
+      return t("puzzle:badge-curated", undefined, "Curated");
+    case "multi_step":
+      return t("puzzle:badge-multi-step", undefined, "Multi-step");
+    case "topic_13":
+      return t("puzzle:badge-topic-13", undefined, "13×13 Topics");
+    case "classic":
+      return t("puzzle:badge-classic", undefined, "Classic");
+    default:
+      return "";
+  }
+}
+
+export function localizeFoundationsUnit(unit: number, t: TranslateFn): string {
+  const defaults: Record<number, string> = {
+    1: "Capture",
+    2: "Escape",
+    3: "Connect",
+    4: "Eyes",
+    5: "Ladder",
+    6: "Net",
+    7: "Recount",
+    8: "Protect Cut",
+    9: "True Eye",
+    10: "Legal Move",
+  };
+  return t(`puzzle:foundations-unit-${unit}`, undefined, defaults[unit] || `Unit ${unit}`);
+}
+
+export function resolvePuzzleText(
+  i18nMap: Record<string, string> | undefined,
+  lang: string,
+  fallback: string
+): string {
+  if (!i18nMap) return fallback;
+  return i18nMap[lang] || i18nMap.en || i18nMap.cn || fallback;
+}
+
 export function localizePuzzleTitle(title: string, t: TranslateFn): string {
   if (!title) return "";
   const basicKey = BASICS_TITLE_MAP[title];
   if (basicKey) {
     return t(basicKey, undefined, title);
+  }
+  const classicRef = title.match(/^([a-z0-9_]+):(\d+)$/);
+  if (classicRef) {
+    const packLabel = localizePackTitle(classicRef[1], classicRef[1], t);
+    return `${packLabel} · #${classicRef[2]}`;
   }
   const ggg = title.match(/^Go Game Guru\s*·\s*(基础|进阶|挑战)\s*(\d+)$/);
   if (ggg) {
