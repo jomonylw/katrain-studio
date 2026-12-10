@@ -1606,5 +1606,20 @@
   "puzzle:pack-hashimoto_tsumego-title": "桥本宇太郎死活全集",
   "puzzle:pack-hashimoto_tsumego-level": "1段+",
   "puzzle:pack-tesuji_encyclopedia-title": "手筋大辞典 · 段位",
-  "puzzle:pack-tesuji_encyclopedia-level": "1段+"
+  "puzzle:pack-tesuji_encyclopedia-level": "1段+",
+  "ui:live-report-tab": "战报",
+  "ui:live-report-quality": "实时对局质量",
+  "ui:live-report-upto": "截至第 {move} 手",
+  "ui:live-report-start": "开局",
+  "ui:live-report-no-stats": "落子或步进到已分析手数后，将实时显示黑白吻合度与亏损。",
+  "ui:live-report-blunders": "{n} 恶手",
+  "ui:live-report-inacc": "{n} 缓手",
+  "ui:live-report-territory": "实时得分拆解与领地",
+  "ui:live-report-unpin": "取消钉选",
+  "ui:live-report-waiting-ownership": "等待 KataGo 领地归属分析…",
+  "ui:live-report-dame": "未定 / 公气：{dame}",
+  "ui:live-report-engine-score": "AI 实时目差：{score}",
+  "ui:live-report-open-full": "打开完整对局报告",
+  "ui:live-report-top-mistakes": "前 5 大失误",
+  "ui:live-report-no-side-mistakes": "目前暂无明显失误"
 }

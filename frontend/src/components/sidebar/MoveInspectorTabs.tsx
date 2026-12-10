@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { ListOrdered, MessageCircleQuestion, Sparkles, StickyNote } from "lucide-react";
+import { BarChart3, ListOrdered, MessageCircleQuestion, Sparkles, StickyNote } from "lucide-react";
 
 import { CoachPanel } from "@/components/coach/CoachPanel";
+import { LiveBattleReportTab } from "@/components/sidebar/LiveBattleReportTab";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -42,7 +43,7 @@ export function MoveInspectorTabs() {
   const [noteOpen, setNoteOpen] = useState(false);
   const currentNote = gameState?.note ?? "";
   const hasNote = currentNote.trim().length > 0;
-  const activeTab = tab === "candidates" ? "candidates" : "coach";
+  const activeTab = tab === "candidates" ? "candidates" : tab === "report" ? "report" : "coach";
 
   useEffect(() => {
     setNoteDraft(currentNote);
@@ -109,22 +110,26 @@ export function MoveInspectorTabs() {
         </div>
       </div>
 
-      {/* Tabbed Coach & Candidate Moves + compact SGF Notes popover */}
+      {/* Tabbed Coach, Candidate Moves & Live Battle Report + compact SGF Notes popover */}
       <Tabs
         value={activeTab}
-        onValueChange={(v) => setTab(v as "coach" | "candidates")}
+        onValueChange={(v) => setTab(v as "coach" | "candidates" | "report")}
         className="flex flex-1 min-h-0 flex-col rounded-xl border border-border bg-card p-2"
       >
         <div className="flex items-center gap-1.5 shrink-0">
-          <TabsList className="grid flex-1 grid-cols-2">
-            <TabsTrigger value="coach" className="gap-1.5 text-[11px]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>{t("ui:coach-short", undefined, "Coach")}</span>
+          <TabsList className="grid flex-1 grid-cols-3">
+            <TabsTrigger value="coach" className="gap-1 px-1.5 text-[11px]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{t("ui:coach-short", undefined, "Coach")}</span>
               {coachHoldWaiting && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />}
             </TabsTrigger>
-            <TabsTrigger value="candidates" className="gap-1.5 text-[11px]">
-              <ListOrdered className="h-3.5 w-3.5" />
-              <span>{t("ui:top-moves", undefined, "Top moves")}</span>
+            <TabsTrigger value="candidates" className="gap-1 px-1.5 text-[11px]">
+              <ListOrdered className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{t("ui:top-moves", undefined, "Top moves")}</span>
+            </TabsTrigger>
+            <TabsTrigger value="report" className="gap-1 px-1.5 text-[11px]">
+              <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{t("ui:live-report-tab", undefined, "Report")}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -348,6 +353,10 @@ export function MoveInspectorTabs() {
               {t("ui:waiting-analysis", undefined, "Waiting for KataGo analysis...")}
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="report" className="mt-2 flex-1 min-h-0 overflow-hidden">
+          <LiveBattleReportTab active={activeTab === "report"} />
         </TabsContent>
       </Tabs>
     </div>

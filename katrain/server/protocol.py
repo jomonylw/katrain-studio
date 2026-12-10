@@ -356,13 +356,16 @@ def serialize_engine_status(controller) -> Dict[str, Any]:
     }
 
 
-def serialize_game_report(controller, depth_filter=None) -> Dict[str, Any]:
+def serialize_game_report(controller, depth_filter=None, up_to_current: bool = False) -> Dict[str, Any]:
     game = controller.game
     if game is None:
         return {"sum_stats": {}, "histogram": [], "mistakes": []}
 
     thresholds = controller.config("trainer/eval_thresholds") or [12, 6, 3, 1.5, 0.5, 0]
-    sum_stats, histogram, player_ptloss = game_report(game, thresholds, depth_filter=depth_filter)
+    max_depth = game.current_node.depth if (up_to_current and game.current_node is not None) else None
+    sum_stats, histogram, player_ptloss = game_report(
+        game, thresholds, depth_filter=depth_filter, max_depth=max_depth
+    )
 
     cn = game.current_node
     nodes = list(cn.nodes_from_root)
@@ -371,24 +374,31 @@ def serialize_game_report(controller, depth_filter=None) -> Dict[str, Any]:
         nodes.append(cn)
 
     mistake_threshold = thresholds[-4] if len(thresholds) >= 4 else 3.0
-    mistakes = []
+    mistakes_by_side = {"B": [], "W": []}
     for n in nodes:
+        if max_depth is not None and n.depth > max_depth:
+            continue
         if n.move and not n.is_root and n.points_lost is not None and n.points_lost >= mistake_threshold:
             best_move = None
             if n.parent and n.parent.candidate_moves:
                 best_move = n.parent.candidate_moves[0].get("move")
-            mistakes.append(
-                {
-                    "node_id": get_node_id(n),
-                    "move_number": n.depth,
-                    "player": n.player,
-                    "move": n.move.gtp(),
-                    "best_move": best_move,
-                    "points_lost": round(n.points_lost, 2),
-                    "eval_class": evaluation_class(n.points_lost, thresholds),
-                }
-            )
-    mistakes.sort(key=lambda m: -m["points_lost"])
+            entry = {
+                "node_id": get_node_id(n),
+                "move_number": n.depth,
+                "player": n.player,
+                "move": n.move.gtp(),
+                "best_move": best_move,
+                "points_lost": round(n.points_lost, 2),
+                "eval_class": evaluation_class(n.points_lost, thresholds),
+            }
+            if n.player in mistakes_by_side:
+                mistakes_by_side[n.player].append(entry)
+    for side in ("B", "W"):
+        mistakes_by_side[side].sort(key=lambda m: -m["points_lost"])
+    mistakes = sorted(
+        mistakes_by_side["B"][:15] + mistakes_by_side["W"][:15],
+        key=lambda m: -m["points_lost"],
+    )
 
     return {
         "thresholds": thresholds,

@@ -1606,5 +1606,20 @@
   "puzzle:pack-hashimoto_tsumego-title": "Hashimoto Utaro Tsumego",
   "puzzle:pack-hashimoto_tsumego-level": "1D+",
   "puzzle:pack-tesuji_encyclopedia-title": "Great Tesuji Encyclopedia",
-  "puzzle:pack-tesuji_encyclopedia-level": "1D+"
+  "puzzle:pack-tesuji_encyclopedia-level": "1D+",
+  "ui:live-report-tab": "Report",
+  "ui:live-report-quality": "Move Quality",
+  "ui:live-report-upto": "Up to move {move}",
+  "ui:live-report-start": "Opening",
+  "ui:live-report-no-stats": "Play or step into analyzed moves to view real-time accuracy.",
+  "ui:live-report-blunders": "{n} mistakes",
+  "ui:live-report-inacc": "{n} slight",
+  "ui:live-report-territory": "Live Score & Territory",
+  "ui:live-report-unpin": "Unpin",
+  "ui:live-report-waiting-ownership": "Waiting for KataGo territory ownership analysis…",
+  "ui:live-report-dame": "Unsettled / Dame: {dame}",
+  "ui:live-report-engine-score": "AI Eval: {score}",
+  "ui:live-report-open-full": "Open Full Game Report",
+  "ui:live-report-top-mistakes": "Top 5 Mistakes",
+  "ui:live-report-no-side-mistakes": "No major mistakes recorded so far."
 }

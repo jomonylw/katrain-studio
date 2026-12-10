@@ -1606,5 +1606,20 @@
   "puzzle:pack-hashimoto_tsumego-title": "橋本宇太郎詰碁全集",
   "puzzle:pack-hashimoto_tsumego-level": "1段+",
   "puzzle:pack-tesuji_encyclopedia-title": "手筋大辞典 · 有段",
-  "puzzle:pack-tesuji_encyclopedia-level": "1段+"
+  "puzzle:pack-tesuji_encyclopedia-level": "1段+",
+  "ui:live-report-tab": "戦況",
+  "ui:live-report-quality": "リアルタイム着手精度",
+  "ui:live-report-upto": "{move} 手目まで",
+  "ui:live-report-start": "序盤",
+  "ui:live-report-no-stats": "解析済みの手に進むと、黒白の一致率と平均損失が表示されます。",
+  "ui:live-report-blunders": "悪手 {n}",
+  "ui:live-report-inacc": "緩手 {n}",
+  "ui:live-report-territory": "リアルタイム形勢・地合い",
+  "ui:live-report-unpin": "固定解除",
+  "ui:live-report-waiting-ownership": "KataGo の地合い解析を待機中…",
+  "ui:live-report-dame": "未確定・ダメ：{dame}",
+  "ui:live-report-engine-score": "AI 目差：{score}",
+  "ui:live-report-open-full": "詳細対局レポートを開く",
+  "ui:live-report-top-mistakes": "ワースト 5 悪手",
+  "ui:live-report-no-side-mistakes": "今のところ大きな悪手はありません。"
 }

@@ -1187,7 +1187,11 @@ class KaTrainController(KaTrainBase):
             self.restart_engine()
             return {"ok": True}
         if method == "get_game_report":
-            return serialize_game_report(self, depth_filter=params.get("depth_filter"))
+            return serialize_game_report(
+                self,
+                depth_filter=params.get("depth_filter"),
+                up_to_current=bool(params.get("up_to_current", False)),
+            )
         if method == "katago_contribute":
             self("katago_contribute")
             return {"ok": True}

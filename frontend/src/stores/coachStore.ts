@@ -68,7 +68,7 @@ export interface CoachCard {
 export type SocraticPhase = "ask" | "judge" | "hint" | "reveal" | "rewind";
 
 /** Sidebar tab ids — the coach jumps to "coach" whenever it has something to show. */
-export type CoachTab = "coach" | "candidates" | "info" | "notes";
+export type CoachTab = "coach" | "candidates" | "report" | "info" | "notes";
 
 export interface SocraticState {
   phase: SocraticPhase;

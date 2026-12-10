@@ -107,9 +107,9 @@ def ai_rank_estimation(strategy, settings) -> int:
         return AI_STRENGTH[strategy]
 
 
-def game_report(game, thresholds, depth_filter=None):
+def game_report(game, thresholds, depth_filter=None, max_depth=None):
     cn = game.current_node
-    nodes = cn.nodes_from_root
+    nodes = list(cn.nodes_from_root)
     while cn.children:  # main branch
         cn = cn.children[0]
         nodes.append(cn)
@@ -117,6 +117,8 @@ def game_report(game, thresholds, depth_filter=None):
     x, y = game.board_size
     depth_filter = [math.ceil(board_frac * x * y) for board_frac in depth_filter or (0, 1e9)]
     nodes = [n for n in nodes if n.move and not n.is_root and depth_filter[0] <= n.depth < depth_filter[1]]
+    if max_depth is not None:
+        nodes = [n for n in nodes if n.depth <= int(max_depth)]
     histogram = [{"B": 0, "W": 0} for _ in thresholds]
     ai_top_move_count = {"B": 0, "W": 0}
     ai_approved_move_count = {"B": 0, "W": 0}

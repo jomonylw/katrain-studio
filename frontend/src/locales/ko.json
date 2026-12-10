@@ -1606,5 +1606,20 @@
   "puzzle:pack-hashimoto_tsumego-title": "하시모토 우타로 사활 전집",
   "puzzle:pack-hashimoto_tsumego-level": "1단+",
   "puzzle:pack-tesuji_encyclopedia-title": "맥 대사전 · 유단자",
-  "puzzle:pack-tesuji_encyclopedia-level": "1단+"
+  "puzzle:pack-tesuji_encyclopedia-level": "1단+",
+  "ui:live-report-tab": "전황",
+  "ui:live-report-quality": "실시간 착수 품질",
+  "ui:live-report-upto": "{move}수까지",
+  "ui:live-report-start": "초반",
+  "ui:live-report-no-stats": "분석된 수로 이동하면 흑백 일치율과 평균 손실이 표시됩니다.",
+  "ui:live-report-blunders": "실수 {n}",
+  "ui:live-report-inacc": "완착 {n}",
+  "ui:live-report-territory": "실시간 형세 및 집 계산",
+  "ui:live-report-unpin": "고정 해제",
+  "ui:live-report-waiting-ownership": "KataGo 집 계산 분석 대기 중…",
+  "ui:live-report-dame": "미확정 / 공배: {dame}",
+  "ui:live-report-engine-score": "AI 집 차이: {score}",
+  "ui:live-report-open-full": "전체 대국 리포트 열기",
+  "ui:live-report-top-mistakes": "최대 실수 Top 5",
+  "ui:live-report-no-side-mistakes": "지금까지 큰 실수가 없습니다."
 }
