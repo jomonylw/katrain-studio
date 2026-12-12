@@ -29,7 +29,14 @@ cd "$ROOT_DIR/frontend"
 pnpm build
 
 echo "==> [3/4] Cleaning AppleDouble ._ metadata files..."
-find "$ROOT_DIR/src-tauri" "$ROOT_DIR/frontend/dist" -name '._*' -delete 2>/dev/null || true
+# Resources are copied from exFAT/external volumes, so ._ files appear in sources too.
+# They must be gone before bundling: codesign seals them into the .app, while hdiutil
+# drops them from the DMG, which leaves "a sealed resource is missing" on the shipped app.
+find "$ROOT_DIR/src-tauri" \
+     "$ROOT_DIR/frontend/dist" \
+     "$ROOT_DIR/frontend/public" \
+     "$ROOT_DIR/katrain/KataGo" \
+     -name '._*' -delete 2>/dev/null || true
 
 echo "==> [4/4] Building Tauri 2 desktop bundle..."
 if ! command -v cargo >/dev/null 2>&1; then
@@ -48,7 +55,10 @@ mkdir -p "$ROOT_DIR/dist"
 rm -rf "$ROOT_DIR/dist/KaTrain Studio.app" "$ROOT_DIR/dist/"*.dmg
 if [ -d "$CARGO_TARGET_DIR/release/bundle/macos/KaTrain Studio.app" ]; then
   APP_BUNDLE="$CARGO_TARGET_DIR/release/bundle/macos/KaTrain Studio.app"
+  # Belt and braces: never sign a bundle that still carries ._ files.
+  find "$APP_BUNDLE" -name '._*' -delete 2>/dev/null || true
   codesign --force --deep --sign - "$APP_BUNDLE"
+  codesign --verify --deep --strict "$APP_BUNDLE"
   DMG_STAGE="/tmp/katrain-dmg-stage"
   rm -rf "$DMG_STAGE"
   mkdir -p "$DMG_STAGE"
